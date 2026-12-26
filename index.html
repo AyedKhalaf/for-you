@@ -33,7 +33,6 @@
       overflow-x: hidden;
     }
 
-    /* Themes */
     body.theme-midnight {
       --bg-1: #070b18;
       --bg-2: #121830;
@@ -95,7 +94,6 @@
       padding: 24px 16px 96px;
     }
 
-    /* Top bar */
     .top-bar {
       position: fixed;
       top: 16px;
@@ -124,7 +122,6 @@
     .setup-btn:hover { transform: translateY(-2px); background: rgba(45, 10, 23, 0.92); }
     .hidden { display: none !important; }
 
-    /* Main Card */
     .card {
       width: 100%;
       max-width: 500px;
@@ -241,7 +238,6 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
 
-    /* Date Stage */
     .hint-card {
       background: rgba(230, 194, 128, 0.09);
       border: 1px dashed rgba(230, 194, 128, 0.45);
@@ -322,7 +318,6 @@
       white-space: pre-line;
     }
 
-    /* Music Capsule */
     .music-capsule {
       position: fixed;
       bottom: 18px;
@@ -351,7 +346,6 @@
     .music-capsule.playing .bars i:nth-child(3) { animation: eq 0.9s 0.1s infinite alternate; }
     @keyframes eq { from { height: 4px; } to { height: 14px; } }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -601,7 +595,7 @@
         <div class="field">
           <label>رابط الأغنية (YouTube أو رابط MP3 مباشر)</label>
           <input id="inSong" type="url" placeholder="https://www.youtube.com/watch?v=... أو song.mp3" dir="ltr" />
-          <small>تقدر تحط رابط يوتيوب، أو تحط ملف أغنية اسمه <b>song.mp3</b> جنب ملف index.html في نفس الفولدر وتكتب هنا <b>song.mp3</b>.</small>
+          <small>تقدر تحط رابط يوتيوب، أو ترفع ملف أغنية اسمه <b>song.mp3</b> على GitHub جنب index.html وتكتب هنا <b>song.mp3</b>.</small>
         </div>
         <div class="field">
           <label>لون الخلفية الفاخر</label>
@@ -615,7 +609,7 @@
         <div class="field">
           <label>رابط صورة خلفية مخصصة (اختياري)</label>
           <input id="inBg" type="url" placeholder="https://... أو bg.jpg" dir="ltr" />
-          <small>أو حط صورة اسمها <b>bg.jpg</b> في نفس الفولدر واكتب هنا <b>bg.jpg</b>.</small>
+          <small>أو ترفع صورة اسمها <b>bg.jpg</b> على GitHub وتكتب هنا <b>bg.jpg</b>.</small>
         </div>
         <div class="field">
           <label>تعتيم الخلفية: <span id="dimVal">55%</span></label>
@@ -626,15 +620,15 @@
       <!-- Tab 3: Live Phone Notifications (ntfy) -->
       <div id="tabNotify" class="tab-pane hidden">
         <div class="info-box">
-          <strong>🔔 عشان يوصلك إشعار فوري على موبايلك + نوع تلفونها:</strong><br/>
-          1. نزّل تطبيق <strong>ntfy</strong> المجاني على موبايلك (أو افتح <strong>ntfy.sh</strong> من المتصفح).<br/>
-          2. اعمل Subscribe على اسم القناة السرية اللي تحت.<br/>
+          <strong>🔔 عشان يوصلك إشعار فوري + نوع تلفونها:</strong><br/>
+          1. افتح <strong>ntfy.sh/اسم-قناتك</strong> في المتصفح (أو تطبيق <strong>ntfy</strong> على موبايلك).<br/>
+          2. اكتب اسم القناة السرية تحت (اختر اسم صعب محدش يخمنه).<br/>
           3. أول ما تفتح الرابط، يوصلك فوراً: <strong>نوع تلفونها، نظامه، كام مرة داست "لأ"، وهل وافقت، والتاريخ اللي كتبته!</strong>
         </div>
         <div class="field">
           <label>اسم القناة السرية (ntfy topic)</label>
-          <input id="inNtfy" type="text" dir="ltr" placeholder="مثال: heart-secret-84920" />
-          <small>حروف إنجليزية وأرقام وشرطة بس بدون مسافات. خليه اسم صعب محدش يخمنه.</small>
+          <input id="inNtfy" type="text" dir="ltr" placeholder="مثال: my-secret-heart-7391" />
+          <small>حروف إنجليزية وأرقام وشرطة بس بدون مسافات.</small>
         </div>
         <button id="btnTestNtfy" class="tab-btn" style="width:100%; margin-bottom:10px; color:var(--gold); border-color:var(--gold);">
           🧪 ابعت إشعار تجريبي لموبايلي الحين
@@ -683,7 +677,6 @@
       let musicPlaying = false;
       let ytId = null;
 
-      // Base64 UTF-8 helpers
       function encodeCfg(obj) {
         const json = JSON.stringify(obj);
         const bytes = new TextEncoder().encode(json);
@@ -704,17 +697,15 @@
         }
       }
 
-      // Toast helper
       const toastEl = document.getElementById('toast');
       let toastTimer;
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
       }
 
-      // Device & Phone Model Detection
       async function getDeviceInfo() {
         const ua = navigator.userAgent || '';
         let model = 'غير محدد';
@@ -727,7 +718,6 @@
         else if (/FxiOS|Firefox/i.test(ua)) browser = 'Firefox';
         else if (/Safari/i.test(ua)) browser = 'Safari';
 
-        // Try Client Hints (exact Android model)
         if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
           try {
             const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
@@ -736,7 +726,6 @@
           } catch (e) {}
         }
 
-        // Fallback UA parsing
         if (model === 'غير محدد') {
           if (/iPhone/i.test(ua)) {
             os = 'iOS (iPhone)';
@@ -788,30 +777,38 @@
         };
       }
 
-      // Send notification via ntfy.sh (ASCII-only headers so fetch never fails)
+      // Send notification via ntfy.sh without custom headers (no CORS preflight)
       async function notify(text) {
         const topic = (cfg.ntfy || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
         if (!topic) return false;
+        const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('Heart Site Update')}`;
         try {
-          await fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+          const res = await fetch(url, {
             method: 'POST',
-            headers: { 'Title': 'Heart Site Update' },
             body: text
           });
-          return true;
+          return res.ok;
         } catch (e) {
-          return false;
+          // Fallback for strict browser privacy shields (no-cors simple POST)
+          try {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: text
+            });
+            return true;
+          } catch (e2) {
+            return false;
+          }
         }
       }
 
-      // YouTube ID parser
       function parseYouTubeId(url) {
         if (!url) return null;
         const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
         return m ? m[1] : null;
       }
 
-      // Apply config to UI
       function applyConfig() {
         document.body.classList.remove('theme-midnight', 'theme-gold', 'theme-rose');
         if (cfg.theme && cfg.theme !== 'velvet') {
@@ -836,7 +833,6 @@
         document.getElementById('hintDisplay').textContent = cfg.hint || DEFAULTS.hint;
         document.getElementById('celebrationDisplay').textContent = cfg.celebrate || DEFAULTS.celebrate;
 
-        // Setup Music
         const capsule = document.getElementById('musicCapsule');
         const audioEl = document.getElementById('audioEl');
         const songUrl = (cfg.song || '').trim();
@@ -851,13 +847,11 @@
           capsule.classList.add('hidden');
         }
 
-        // Hide setup button for recipient
         if (isRecipientMode) {
           document.getElementById('openSetupBtn').classList.add('hidden');
         }
       }
 
-      // Music control
       const musicCapsule = document.getElementById('musicCapsule');
       const musicLabel = document.getElementById('musicLabel');
       const audioEl = document.getElementById('audioEl');
@@ -900,7 +894,6 @@
         if (cfg.song && !musicPlaying) startMusic();
       }, { once: true });
 
-      // Evading "No" button + Growing "Yes" button
       const btnNo = document.getElementById('btnNo');
       const btnYes = document.getElementById('btnYes');
       const teaseBox = document.getElementById('teaseBox');
@@ -910,11 +903,9 @@
         noCount++;
         teaseBox.textContent = TEASES[(noCount - 1) % TEASES.length];
 
-        // Grow Yes button
         yesScale = Math.min(yesScale + 0.16, 2.2);
         btnYes.style.transform = `scale(${yesScale})`;
 
-        // Move No button to body on first dodge so it stays inside viewport
         if (btnNo.parentNode !== document.body) {
           document.body.appendChild(btnNo);
           btnNo.classList.add('floating');
@@ -940,7 +931,6 @@
       btnNo.addEventListener('touchstart', evadeNo, { passive: false });
       btnNo.addEventListener('click', evadeNo);
 
-      // Yes click -> Stage 2
       btnYes.addEventListener('click', () => {
         btnNo.classList.add('hidden');
         document.getElementById('stageProposal').classList.add('hidden');
@@ -951,7 +941,6 @@
         }
       });
 
-      // Check Secret Date
       const dateGuess = document.getElementById('dateGuess');
       const dateFeedback = document.getElementById('dateFeedback');
       document.getElementById('btnCheckDate').addEventListener('click', () => {
@@ -988,7 +977,6 @@
         }
       });
 
-      // Setup Modal Logic
       const setupModal = document.getElementById('setupModal');
       const openSetupBtn = document.getElementById('openSetupBtn');
       const closeSetupBtn = document.getElementById('closeSetupBtn');
@@ -1042,7 +1030,6 @@
         if (e.target === setupModal) setupModal.classList.add('hidden');
       });
 
-      // Tabs
       document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('active'));
@@ -1052,7 +1039,6 @@
         });
       });
 
-      // Test ntfy
       document.getElementById('btnTestNtfy').addEventListener('click', async () => {
         cfg = readForm();
         if (!cfg.ntfy) {
@@ -1061,10 +1047,9 @@
         }
         const dev = await getDeviceInfo();
         const ok = await notify(`🧪 إشعار تجريبي شغال 100%!\n📱 الجهاز: ${dev.model}\n💻 النظام: ${dev.os} (${dev.browser})`);
-        showToast(ok ? 'تم إرسال الإشعار التجريبي! شيك تطبيق ntfy 🔔' : 'تعذر الإرسال، تأكد من النت');
+        showToast(ok ? 'تم الإرسال! شيك صفحة ntfy الحين 🔔' : 'تعذر الإرسال، تأكد من النت');
       });
 
-      // Save & Generate Secret Link
       document.getElementById('btnSaveShare').addEventListener('click', async () => {
         cfg = readForm();
         try { localStorage.setItem('heart_cfg_v1', JSON.stringify(cfg)); } catch (e) {}
@@ -1086,7 +1071,6 @@
         }
       });
 
-      // Falling Petals & Hearts Canvas
       const canvas = document.getElementById('petalsCanvas');
       const ctx = canvas.getContext('2d');
       const SYMBOLS = ['🌹', '❤️', '🤍', '🌸', '💕', '🥀'];
@@ -1149,7 +1133,6 @@
       }
       animate();
 
-      // Init
       (async function init() {
         const params = new URLSearchParams(window.location.search);
         const loveParam = params.get('love');
@@ -1169,7 +1152,6 @@
 
         applyConfig();
 
-        // Notify sender immediately when she opens the link
         if (isRecipientMode && cfg.ntfy) {
           const dev = await getDeviceInfo();
           notify(
