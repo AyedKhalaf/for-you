@@ -33,6 +33,7 @@
       overflow-x: hidden;
     }
 
+    /* Themes */
     body.theme-midnight {
       --bg-1: #070b18;
       --bg-2: #121830;
@@ -94,6 +95,7 @@
       padding: 24px 16px 96px;
     }
 
+    /* Top bar */
     .top-bar {
       position: fixed;
       top: 16px;
@@ -122,6 +124,7 @@
     .setup-btn:hover { transform: translateY(-2px); background: rgba(45, 10, 23, 0.92); }
     .hidden { display: none !important; }
 
+    /* Main Card */
     .card {
       width: 100%;
       max-width: 500px;
@@ -238,6 +241,7 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
 
+    /* Date Stage */
     .hint-card {
       background: rgba(230, 194, 128, 0.09);
       border: 1px dashed rgba(230, 194, 128, 0.45);
@@ -318,6 +322,7 @@
       white-space: pre-line;
     }
 
+    /* Music Capsule */
     .music-capsule {
       position: fixed;
       bottom: 18px;
@@ -346,6 +351,7 @@
     .music-capsule.playing .bars i:nth-child(3) { animation: eq 0.9s 0.1s infinite alternate; }
     @keyframes eq { from { height: 4px; } to { height: 14px; } }
 
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -554,7 +560,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="tabMsg">💌 الرسالة والسر</button>
         <button class="tab-btn" data-tab="tabMedia">🎵 الأغنية والخلفية</button>
-        <button class="tab-btn" data-tab="tabNotify">🔔 إشعار التلفون</button>
+        <button class="tab-btn" data-tab="tabNotify">✈️ إشعار تليجرام</button>
       </div>
 
       <!-- Tab 1: Message & Secret -->
@@ -617,21 +623,23 @@
         </div>
       </div>
 
-      <!-- Tab 3: Live Phone Notifications (ntfy) -->
+      <!-- Tab 3: Live Telegram Notifications -->
       <div id="tabNotify" class="tab-pane hidden">
         <div class="info-box">
-          <strong>🔔 عشان يوصلك إشعار فوري + نوع تلفونها:</strong><br/>
-          1. افتح <strong>ntfy.sh/اسم-قناتك</strong> في المتصفح (أو تطبيق <strong>ntfy</strong> على موبايلك).<br/>
-          2. اكتب اسم القناة السرية تحت (اختر اسم صعب محدش يخمنه).<br/>
-          3. أول ما تفتح الرابط، يوصلك فوراً: <strong>نوع تلفونها، نظامه، كام مرة داست "لأ"، وهل وافقت، والتاريخ اللي كتبته!</strong>
+          <strong>✈️ إشعارات تليجرام الفورية:</strong><br/>
+          أول ما تفتح الرابط، البوت هيبعتلك رسالة فورية على تليجرام فيها: <strong>نوع تلفونها، نظامه، المتصفح، كام مرة داست "لأ"، وهل وافقت، والتاريخ اللي كتبته!</strong>
         </div>
         <div class="field">
-          <label>اسم القناة السرية (ntfy topic)</label>
-          <input id="inNtfy" type="text" dir="ltr" placeholder="مثال: my-secret-heart-7391" />
-          <small>حروف إنجليزية وأرقام وشرطة بس بدون مسافات.</small>
+          <label>Bot Token (من @BotFather)</label>
+          <input id="inTgToken" type="text" dir="ltr" placeholder="123456789:ABCdefGHIjklMNO..." />
+          <small>متنساش تفتح البوت بتاعك على تليجرام وتضغط <b>Start</b> عشان يقدر يبعتلك رسايل.</small>
         </div>
-        <button id="btnTestNtfy" class="tab-btn" style="width:100%; margin-bottom:10px; color:var(--gold); border-color:var(--gold);">
-          🧪 ابعت إشعار تجريبي لموبايلي الحين
+        <div class="field">
+          <label>Chat ID (من @userinfobot)</label>
+          <input id="inTgChat" type="text" dir="ltr" placeholder="مثال: 987654321" />
+        </div>
+        <button id="btnTestTg" class="tab-btn" style="width:100%; margin-bottom:10px; color:var(--gold); border-color:var(--gold);">
+          🧪 ابعت رسالة تجريبية على تليجرام الحين
         </button>
       </div>
 
@@ -658,7 +666,8 @@
         theme: 'velvet',
         bg: '',
         dim: 55,
-        ntfy: ''
+        tgToken: '',
+        tgChat: ''
       };
 
       const TEASES = [
@@ -677,6 +686,7 @@
       let musicPlaying = false;
       let ytId = null;
 
+      // Base64 UTF-8 helpers
       function encodeCfg(obj) {
         const json = JSON.stringify(obj);
         const bytes = new TextEncoder().encode(json);
@@ -697,6 +707,7 @@
         }
       }
 
+      // Toast helper
       const toastEl = document.getElementById('toast');
       let toastTimer;
       function showToast(msg) {
@@ -706,6 +717,7 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
       }
 
+      // Device & Phone Model Detection
       async function getDeviceInfo() {
         const ua = navigator.userAgent || '';
         let model = 'غير محدد';
@@ -718,6 +730,7 @@
         else if (/FxiOS|Firefox/i.test(ua)) browser = 'Firefox';
         else if (/Safari/i.test(ua)) browser = 'Safari';
 
+        // Try Client Hints (exact Android model)
         if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
           try {
             const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
@@ -726,6 +739,7 @@
           } catch (e) {}
         }
 
+        // Fallback UA parsing
         if (model === 'غير محدد') {
           if (/iPhone/i.test(ua)) {
             os = 'iOS (iPhone)';
@@ -777,38 +791,35 @@
         };
       }
 
-      // Send notification via ntfy.sh without custom headers (no CORS preflight)
+      // Send notification via Telegram Bot API
       async function notify(text) {
-        const topic = (cfg.ntfy || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
-        if (!topic) return false;
-        const url = `https://ntfy.sh/${encodeURIComponent(topic)}?title=${encodeURIComponent('Heart Site Update')}`;
+        const token = (cfg.tgToken || '').trim();
+        const chatId = (cfg.tgChat || '').trim();
+        if (!token || !chatId) return { ok: false, error: 'missing' };
         try {
-          const res = await fetch(url, {
+          const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
             method: 'POST',
-            body: text
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: text
+            })
           });
-          return res.ok;
+          const data = await res.json().catch(() => ({}));
+          return { ok: !!(res.ok && data.ok), error: data.description || '' };
         } catch (e) {
-          // Fallback for strict browser privacy shields (no-cors simple POST)
-          try {
-            await fetch(url, {
-              method: 'POST',
-              mode: 'no-cors',
-              body: text
-            });
-            return true;
-          } catch (e2) {
-            return false;
-          }
+          return { ok: false, error: 'network' };
         }
       }
 
+      // YouTube ID parser
       function parseYouTubeId(url) {
         if (!url) return null;
         const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
         return m ? m[1] : null;
       }
 
+      // Apply config to UI
       function applyConfig() {
         document.body.classList.remove('theme-midnight', 'theme-gold', 'theme-rose');
         if (cfg.theme && cfg.theme !== 'velvet') {
@@ -833,6 +844,7 @@
         document.getElementById('hintDisplay').textContent = cfg.hint || DEFAULTS.hint;
         document.getElementById('celebrationDisplay').textContent = cfg.celebrate || DEFAULTS.celebrate;
 
+        // Setup Music
         const capsule = document.getElementById('musicCapsule');
         const audioEl = document.getElementById('audioEl');
         const songUrl = (cfg.song || '').trim();
@@ -847,11 +859,13 @@
           capsule.classList.add('hidden');
         }
 
+        // Hide setup button for recipient
         if (isRecipientMode) {
           document.getElementById('openSetupBtn').classList.add('hidden');
         }
       }
 
+      // Music control
       const musicCapsule = document.getElementById('musicCapsule');
       const musicLabel = document.getElementById('musicLabel');
       const audioEl = document.getElementById('audioEl');
@@ -894,6 +908,7 @@
         if (cfg.song && !musicPlaying) startMusic();
       }, { once: true });
 
+      // Evading "No" button + Growing "Yes" button
       const btnNo = document.getElementById('btnNo');
       const btnYes = document.getElementById('btnYes');
       const teaseBox = document.getElementById('teaseBox');
@@ -903,9 +918,11 @@
         noCount++;
         teaseBox.textContent = TEASES[(noCount - 1) % TEASES.length];
 
+        // Grow Yes button
         yesScale = Math.min(yesScale + 0.16, 2.2);
         btnYes.style.transform = `scale(${yesScale})`;
 
+        // Move No button to body on first dodge so it stays inside viewport
         if (btnNo.parentNode !== document.body) {
           document.body.appendChild(btnNo);
           btnNo.classList.add('floating');
@@ -931,6 +948,7 @@
       btnNo.addEventListener('touchstart', evadeNo, { passive: false });
       btnNo.addEventListener('click', evadeNo);
 
+      // Yes click -> Stage 2
       btnYes.addEventListener('click', () => {
         btnNo.classList.add('hidden');
         document.getElementById('stageProposal').classList.add('hidden');
@@ -941,6 +959,7 @@
         }
       });
 
+      // Check Secret Date
       const dateGuess = document.getElementById('dateGuess');
       const dateFeedback = document.getElementById('dateFeedback');
       document.getElementById('btnCheckDate').addEventListener('click', () => {
@@ -977,6 +996,7 @@
         }
       });
 
+      // Setup Modal Logic
       const setupModal = document.getElementById('setupModal');
       const openSetupBtn = document.getElementById('openSetupBtn');
       const closeSetupBtn = document.getElementById('closeSetupBtn');
@@ -994,10 +1014,8 @@
         document.getElementById('inBg').value = cfg.bg || '';
         document.getElementById('inDim').value = cfg.dim || 55;
         document.getElementById('dimVal').textContent = (cfg.dim || 55) + '%';
-        if (!cfg.ntfy) {
-          cfg.ntfy = 'heart-secret-' + Math.floor(10000 + Math.random() * 90000);
-        }
-        document.getElementById('inNtfy').value = cfg.ntfy;
+        document.getElementById('inTgToken').value = cfg.tgToken || '';
+        document.getElementById('inTgChat').value = cfg.tgChat || '';
       }
 
       function readForm() {
@@ -1013,7 +1031,8 @@
           theme: document.getElementById('inTheme').value,
           bg: document.getElementById('inBg').value.trim(),
           dim: Number(document.getElementById('inDim').value) || 55,
-          ntfy: document.getElementById('inNtfy').value.trim().replace(/[^a-zA-Z0-9_-]/g, '')
+          tgToken: document.getElementById('inTgToken').value.trim(),
+          tgChat: document.getElementById('inTgChat').value.trim()
         };
       }
 
@@ -1030,6 +1049,7 @@
         if (e.target === setupModal) setupModal.classList.add('hidden');
       });
 
+      // Tabs
       document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('active'));
@@ -1039,20 +1059,26 @@
         });
       });
 
-      document.getElementById('btnTestNtfy').addEventListener('click', async () => {
+      // Test Telegram
+      document.getElementById('btnTestTg').addEventListener('click', async () => {
         cfg = readForm();
-        if (!cfg.ntfy) {
-          showToast('اكتب اسم القناة الأول');
+        if (!cfg.tgToken || !cfg.tgChat) {
+          showToast('حط الـ Bot Token والـ Chat ID الأول');
           return;
         }
         const dev = await getDeviceInfo();
-        const ok = await notify(`🧪 إشعار تجريبي شغال 100%!\n📱 الجهاز: ${dev.model}\n💻 النظام: ${dev.os} (${dev.browser})`);
-        showToast(ok ? 'تم الإرسال! شيك صفحة ntfy الحين 🔔' : 'تعذر الإرسال، تأكد من النت');
+        const res = await notify(`🧪 إشعار تليجرام تجريبي شغال 100%!\n📱 الجهاز: ${dev.model}\n💻 النظام: ${dev.os} (${dev.browser})`);
+        if (res.ok) {
+          showToast('وصلت! شيك تليجرام الحين ✈️');
+        } else {
+          showToast('فشل الإرسال — اتأكد إنك ضغطت Start في البوت والبيانات صح');
+        }
       });
 
+      // Save & Generate Secret Link
       document.getElementById('btnSaveShare').addEventListener('click', async () => {
         cfg = readForm();
-        try { localStorage.setItem('heart_cfg_v1', JSON.stringify(cfg)); } catch (e) {}
+        try { localStorage.setItem('heart_cfg_v2', JSON.stringify(cfg)); } catch (e) {}
         applyConfig();
 
         const encoded = encodeCfg(cfg);
@@ -1071,6 +1097,7 @@
         }
       });
 
+      // Falling Petals & Hearts Canvas
       const canvas = document.getElementById('petalsCanvas');
       const ctx = canvas.getContext('2d');
       const SYMBOLS = ['🌹', '❤️', '🤍', '🌸', '💕', '🥀'];
@@ -1133,6 +1160,7 @@
       }
       animate();
 
+      // Init
       (async function init() {
         const params = new URLSearchParams(window.location.search);
         const loveParam = params.get('love');
@@ -1145,14 +1173,15 @@
           }
         } else {
           try {
-            const saved = localStorage.getItem('heart_cfg_v1');
+            const saved = localStorage.getItem('heart_cfg_v2');
             if (saved) cfg = { ...DEFAULTS, ...JSON.parse(saved) };
           } catch (e) {}
         }
 
         applyConfig();
 
-        if (isRecipientMode && cfg.ntfy) {
+        // Notify sender immediately when she opens the link
+        if (isRecipientMode && cfg.tgToken && cfg.tgChat) {
           const dev = await getDeviceInfo();
           notify(
             `💌 فتحت الرابط الحين!\n` +
